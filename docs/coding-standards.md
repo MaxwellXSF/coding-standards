@@ -35,36 +35,37 @@
 | 46–48 | [Cocos 组件生命周期](#topic16) | 事件解绑、计时器、每帧更新 |
 | 49–51 | [Cocos 数据与资源安全](#topic17) | 旧预制体、过期请求、资源引用 |
 
-[原文差异与团队选择](#choices)　[综合示例](#worked)　[项目接入与合并检查](#merge)
+[17 项团队编码标准](#choices)　[综合示例](#worked)　[项目接入与合并检查](#merge)　[附录 · 8 组写法对照](#comparisons)
 
 正反例均为独立片段，省略上下文已有的类型、导入和业务函数。反例可能包含故意保留的错误。
 
 <a id="choices"></a>
 
-## 团队默认值与原文差异
+## 团队编码标准速查（17 项）
 
-三份资料的侧重点不同。以下是本稿对分歧的取舍，适用于没有既定配置的新项目。条款等级和项目示例由本稿拟定。
+新项目采用下表的默认写法。点击项目名称可查看对应条款的执行等级、示例和例外情况。
 
-| 项目 | 原文要点 | 本稿采用的做法与理由 |
-| --- | --- | --- |
-| 缩进 | Cocos 用 4 个空格，Airbnb 用 2 个。 | 统一为 4 个空格，减少引擎脚本与业务模块之间的格式切换。 |
-| 私有字段 | Cocos 用前缀 `_`，Airbnb 避免首尾下划线。 | Cocos 私有字段用 `private _count`，普通 TS 用 `private count`。前缀只作视觉提示。 |
-| 文件名 | Cocos 用短横线，Airbnb 让文件名匹配默认导出。 | 用 `reward-panel.ts` 配合 `RewardPanel`。跨平台检出时，文件大小写规则更简单。 |
-| 函数 | Cocos 示例偏好函数声明，Airbnb 偏好具名函数表达式。 | 独立逻辑用 `function total()`，短回调用 `(x) => x.id`。函数名后不留空格，便于统一格式化。 |
-| 模块导出 | Airbnb 建议单一导出用默认导出。 | 业务模块统一具名导出，让导入端沿用同一名称。框架入口保留要求的导出形式。 |
-| 访问器 | Clean Code 鼓励封装，Airbnb 避免访问器，Cocos 按成本区分。 | 直接值用字段，轻量派生值可用 `getter`，昂贵或有副作用的动作使用方法，让调用成本可见。 |
-| 遍历方式 | Airbnb 偏好数组方法，Clean Code 认可按需迭代。 | 转换用 `map`，查找用 `find`，需要顺序等待时用 `for...of`，避免遗漏异步结果。 |
-| 注释语言 | Cocos 引擎要求非 API 注释用英文。 | 内部中文项目可写简体中文，标识符保留英文。向引擎贡献代码时服从上游约定，便于维护者阅读。 |
+| 项目 | 统一标准 |
+| --- | --- |
+| [缩进](#rule4) | 4 个空格 |
+| [文件名](#rule1) | `PascalCase`，如 `RewardPanel.ts` |
+| [类名](#rule1) | `PascalCase`，如 `RewardPanel` |
+| [变量、函数](#rule1) | `camelCase`，如 `playerID`、`loadData` |
+| [Cocos 私有字段](#rule25) | 单下划线前缀，如 `_playerID` |
+| [业务常量](#rule3) | `UPPER_SNAKE_CASE`，如 `MAX_RETRY_COUNT` |
+| [字符串](#rule6) | 普通字符串用单引号，插值用模板字符串 |
+| [注释语言](#rule40) | 内部项目允许中文 |
+| [模块导出](#rule31) | 优先具名导出 |
+| [函数定义](#rule19) | 独立逻辑用函数声明，短回调用箭头函数 |
+| [访问器](#rule27) | 直接值用字段，轻量且无副作用的派生值可用 `getter`，耗时或有副作用的操作用方法 |
+| [遍历方式](#topic06) | 转换和查找用数组方法，逐项处理用 `for...of`，串行异步任务配合 `await`，需要索引时用普通 `for` |
+| [函数排版](#rule19) | 函数名后不留空格，单参数箭头函数也加圆括号，如 `function load()`、`(x) => x.id` |
+| [单行分支](#rule4) | 即使只有一条语句也必须加花括号 |
+| [尾逗号](#rule6) | 多行对象和数组保留尾逗号，函数定义和调用的参数列表省略尾逗号 |
+| [TypeScript 命名空间](#rule31) | 优先使用 ES 模块。需要 `namespace` 时用 `PascalCase`，如 `RewardSystem` |
+| [多行注释](#rule40) | 普通多行注释用 `/* ... */`，API 文档用 `/** ... */` |
 
-### 参考版本
-
-| 上游原文 | 固定提交 | 主要用途 |
-| --- | --- | --- |
-| [Clean Code TypeScript](https://github.com/labs42io/clean-code-typescript/blob/05a25e8fb8f4cdca4e6cfbddd60323c6ddc5aa54/README.md) | `05a25e8f` | 函数职责、可维护性、测试与异常处理 |
-| [Cocos Engine v3.8.9](https://github.com/cocos/cocos-engine/blob/14bdffb9c4ae96e1f9d1edf3979c5f26c8d4a856/docs/TS_CODING_STYLE.md) | `14bdffb9` | 命名、字段、访问器与排版 |
-| [Airbnb JavaScript](https://github.com/airbnb/javascript/blob/8ed19247bef145e3cc41b24a02dd1fe6d9b5e681/README.md) | `8ed19247` | JS 语法、数据操作与模块组织 |
-
-正文按主题链接到固定提交的相关行。类型细节、工具选项和 Creator 业务用法另引官方资料。
+[查看附录中的参考版本与 8 组写法对照](#comparisons)
 
 <a id="topic01"></a>
 
@@ -76,7 +77,7 @@
 
 ### 01　让文件名和标识符体现各自的用途〔必须〕
 
-新文件名用小写字母，单词间用短横线。类和类型用 `PascalCase`，变量和函数用 `camelCase`。小驼峰中的缩写按位置写作 `id` 或 `playerID`，方便全局搜索。
+新建业务脚本的文件名（不含扩展名）、类名和类型名用 `PascalCase`。以一个类为主的文件与类同名，导入路径的大小写与文件名一致。变量和函数用 `camelCase`，缩写在开头写作 `id`，在后面写作 `playerID`。Cocos 私有字段和业务常量分别见[第 25 条](#rule25)和[第 03 条](#rule3)。
 
 **反例**
 
@@ -89,7 +90,7 @@ const playerId = row.player_id;
 **推荐**
 
 ```ts
-// reward-panel.ts
+// RewardPanel.ts
 export class RewardPanel {}
 const playerID = row.player_id;
 ```
@@ -118,19 +119,19 @@ const delayMs = delaySeconds * 1000;
 
 ### 03　把稳定的业务常量和本次计算结果分开〔建议〕
 
-跨模块复用的固定值用 `UPPER_SNAKE_CASE`。局部计算结果仍用小驼峰。调整每日次数上限时，能直接找到定义，也不会误改其他碰巧相同的数字。
+固定的业务常量用 `UPPER_SNAKE_CASE`。局部计算结果仍用 `camelCase`。给重试上限命名后，调整上限时就能直接找到定义。
 
 **反例**
 
 ```ts
-const LEFT = 3 - claimedCount;
+const LEFT = 3 - retryCount;
 ```
 
 **推荐**
 
 ```ts
-export const DAILY_CLAIM_LIMIT = 3;
-const claimsLeft = DAILY_CLAIM_LIMIT - claimedCount;
+export const MAX_RETRY_COUNT = 3;
+const retriesLeft = MAX_RETRY_COUNT - retryCount;
 ```
 
 **自查**　搜索 `playerID` 能否找到同一概念的所有用法？协议字段保留原名，在边界做一次映射。
@@ -147,7 +148,7 @@ const claimsLeft = DAILY_CLAIM_LIMIT - claimedCount;
 
 ### 04　用四个空格缩进，控制语句写完整花括号〔必须〕
 
-新项目用空格缩进。左花括号跟在同一行，关键字与左括号、运算符两侧留空格。即使分支只有一行也加括号，避免后来追加的语句跑到条件外。
+每级缩进用 4 个空格。左花括号跟在同一行，控制语句的关键字与左括号之间留一个空格，运算符两侧留空格。即使分支只有一条语句也必须加花括号，避免后来追加的语句跑到条件外。
 
 **反例**
 
@@ -191,7 +192,7 @@ function total() {
 
 ### 06　普通字符串用单引号，插值用模板字符串〔建议〕
 
-模板字符串能看清最终文案和变量的边界。多行对象与数组保留尾逗号，增删末项时少改一行。去掉行尾空格，文件末尾保留一个换行。
+模板字符串能看清最终文案和变量的边界。多行对象与数组保留尾逗号，增删末项时少改一行。函数定义和调用的参数列表省略尾逗号，与 [Prettier 的 `es5` 选项](https://prettier.io/docs/options#trailing-commas)一致。去掉行尾空格，文件末尾保留一个换行。
 
 **反例**
 
@@ -439,11 +440,23 @@ const exists = Object.prototype.hasOwnProperty.call(scores, key);
 
 **依据**　[Airbnb 数组](https://github.com/airbnb/javascript/blob/8ed19247bef145e3cc41b24a02dd1fe6d9b5e681/README.md#L344-L508)　[Airbnb 遍历](https://github.com/airbnb/javascript/blob/8ed19247bef145e3cc41b24a02dd1fe6d9b5e681/README.md#L1479-L1530)　[Clean Code 函数式处理](https://github.com/labs42io/clean-code-typescript/blob/05a25e8fb8f4cdca4e6cfbddd60323c6ddc5aa54/README.md#L820-L874)　[Clean Code 迭代器](https://github.com/labs42io/clean-code-typescript/blob/05a25e8fb8f4cdca4e6cfbddd60323c6ddc5aa54/README.md#L1079-L1161)　[MDN reduce](https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce)
 
+按需要的结果选择遍历方式。
+
+| 目标 | 推荐写法 | 示例 |
+| --- | --- | --- |
+| 转换每一项 | `map` | `rewards.map((item) => item.id)` |
+| 查找首个匹配项 | `find` | `rewards.find((item) => item.ready)` |
+| 判断是否存在匹配项 | `some` | `rewards.some((item) => item.ready)` |
+| 筛选全部匹配项 | `filter` | `rewards.filter((item) => item.ready)` |
+| 按顺序逐项处理 | `for...of` | 依次刷新奖励列表中的每一行 |
+| 逐项等待异步结果 | `for...of` 配合 `await` | [每一步完成后再执行下一步](#rule38) |
+| 需要索引，或优化高频循环 | 普通 `for` | 按下标更新对象，在[目标设备上测量](#rule48)优化效果 |
+
 <a id="rule16"></a>
 
 ### 16　映射时返回结果，执行动作时明确意图〔必须〕
 
-`map` 的回调必须产生新元素。花括号里漏写 `return` 会得到整列 `undefined`。只要逐项通知时可用 `forEach`，异步任务的等待方式见第 38 条。
+`map` 的回调必须产生新元素。花括号里漏写 `return` 会得到整列 `undefined`。
 
 **反例**
 
@@ -457,6 +470,22 @@ const ids = items.map((item) => {
 
 ```ts
 const ids = items.map((item) => item.id);
+```
+
+如果只需逐行刷新界面，用 `for...of` 直接遍历，省去中间数组。
+
+```ts
+for (const item of items) {
+    refreshRow(item.id);
+}
+```
+
+需要用下标对应两组数据时，用普通 `for`。下例假设每个物品都有对应的展示行。
+
+```ts
+for (let i = 0; i < items.length; i++) {
+    rows[i].show(items[i]);
+}
 ```
 
 <a id="rule17"></a>
@@ -507,9 +536,9 @@ const total = prices.reduce((sum, price) => sum + price, 0);
 
 <a id="rule19"></a>
 
-### 19　独立逻辑用具名函数，短回调用箭头函数〔建议〕
+### 19　独立逻辑用函数声明，短回调用箭头函数〔建议〕
 
-给可复用的计算取名，便于搜索和单测。只用一次的简单映射可内联。箭头函数沿用外层 `this`，需要由调用者决定 `this` 的方法用普通方法语法。
+给可复用的计算取名，便于搜索和单测。函数声明和调用时，函数名与左括号之间不留空格。箭头函数即使只有一个参数也保留圆括号。箭头函数沿用外层 `this`，需要由调用者决定 `this` 的方法用普通方法语法。
 
 **反例**
 
@@ -668,7 +697,7 @@ const text = labels[state];
 
 ### 25　把受约束的可变状态封装在类里〔必须〕
 
-任意赋值会绕过数量校验。用 `private` 限制写入路径，按需提供只读视图。下例是 Cocos 组件，私有字段加单下划线，普通 TS 类默认省略。下划线本身不限制访问。
+任意赋值会绕过数量校验。用 `private` 限制写入路径，按需提供只读视图。Cocos 组件的私有字段以一个下划线开头，如 `_playerID`。普通 TS 类默认省略前缀。下划线本身不限制访问。
 
 **反例**
 
@@ -721,6 +750,10 @@ get total() {
 **推荐**
 
 ```ts
+get itemCount(): number {
+    return this.items.length;
+}
+
 calculateTotal() {
     return sumPrices(this.items);
 }
@@ -814,9 +847,9 @@ return prices.get(itemID);
 
 <a id="rule31"></a>
 
-### 31　新业务模块统一使用具名导出〔建议〕
+### 31　新业务代码优先使用 ES 模块和具名导出〔建议〕
 
-在各处用同一个名称导入函数，搜索调用方和批量重命名都更可靠。框架要求默认导出或旧模块已有外部用户时，保留原契约。
+新业务代码用 `import` 和 `export` 组织模块。在各处用同一个名称导入函数，搜索调用方和批量重命名都更可靠。框架要求默认导出或旧模块已有外部用户时，保留原契约。
 
 **反例**
 
@@ -834,6 +867,14 @@ export function calculateScore(base: number) {
 }
 ```
 
+新模块可以直接导出常量。维护 TypeScript 全局脚本等确实需要 `namespace` 的场景时，新建命名空间用 `PascalCase`。
+
+```ts
+namespace RewardSystem {
+    export const DAILY_CLAIM_LIMIT = 3;
+}
+```
+
 <a id="rule32"></a>
 
 ### 32　把类型导入和运行时依赖区分开〔建议〕
@@ -843,16 +884,16 @@ export function calculateScore(base: number) {
 **反例**
 
 ```ts
-import { Player } from './types';
-import { load } from './store';
-import { save } from './store';
+import { Player } from './Types';
+import { load } from './Store';
+import { save } from './Store';
 ```
 
 **推荐**
 
 ```ts
-import { load, save } from './store';
-import type { Player } from './types';
+import { load, save } from './Store';
+import type { Player } from './Types';
 ```
 
 <a id="rule33"></a>
@@ -1039,7 +1080,9 @@ const [bag, shop] = await Promise.all([loadBag(), loadShop()]);
 
 ### 40　注释解释限制和取舍〔建议〕
 
-单行注释放在目标代码上方，双斜线后留一个空格。交代上游为什么会重复推送，可以防止维护者把去重逻辑当成多余步骤删掉。
+内部项目允许使用中文注释，标识符保留英文。向 Cocos 引擎贡献代码时遵循上游的注释语言要求。
+
+单行注释放在目标代码上方，`//` 后留一个空格。普通多行注释用 `/* ... */`，[API 文档](#rule41)用 `/** ... */`。交代上游为什么会重复推送，可以防止维护者误删去重逻辑。
 
 **反例**
 
@@ -1051,7 +1094,10 @@ const ids = [...new Set(rawIDs)];
 **推荐**
 
 ```ts
-// 断线重连时，服务端会重发最后一批奖励。
+/*
+ * 断线重连时，服务端会重发最后一批奖励。
+ * 同一批次中，每个奖励 ID 只应展示一次。
+ */
 const ids = [...new Set(rawIDs)];
 ```
 
@@ -1073,7 +1119,12 @@ export function remaining(end: number, now: number) {
 **推荐**
 
 ```ts
-/** 传入毫秒时间戳。倒计时结束后始终返回 0。 */
+/**
+ * 计算倒计时剩余时间。
+ * @param endMs 截止时间戳，单位为毫秒。
+ * @param nowMs 当前时间戳，单位为毫秒。
+ * @returns 剩余毫秒数，倒计时结束后返回 0。
+ */
 export function remainingMs(endMs: number, nowMs: number) {
     return Math.max(0, endMs - nowMs);
 }
@@ -1180,6 +1231,8 @@ test('损坏存档应失败', async () => {
 <a id="topic16"></a>
 
 ## 第 16 章　Cocos 组件生命周期
+
+项目目录、资源迁移和真机验证见 [Cocos 项目规范](cocos-standards.md)。
 
 **依据**　[生命周期](https://docs.cocos.com/creator/3.8/manual/zh/scripting/life-cycle-callbacks.html)　[事件监听](https://docs.cocos.com/creator/3.8/manual/zh/engine/event/event-emit.html)　[计时器](https://docs.cocos.com/creator/3.8/manual/zh/scripting/scheduler.html)　[Clean Code 性能取舍](https://github.com/labs42io/clean-code-typescript/blob/05a25e8fb8f4cdca4e6cfbddd60323c6ddc5aa54/README.md#L1022-L1045)
 
@@ -1345,7 +1398,7 @@ this._frame = null;
 
 ```ts
 import { _decorator, Component, isValid, Label } from 'cc';
-import { loadName, reportError } from './profiles';
+import { loadName, reportError } from './Profiles';
 
 const { ccclass, property } = _decorator;
 
@@ -1396,7 +1449,7 @@ export class ProfilePanel extends Component {
 
 ## 项目接入与合并前检查
 
-下面的配置用于新项目。先在一小组文件试跑格式化和检查，再把验证通过的配置纳入仓库。既有项目按现有脚本执行。
+新项目可直接使用 [Prettier 配置](../configs/.prettierrc) 和 [ESLint 配置](../configs/eslint.config.js)，按[接入步骤](../README.md#setup)先在一小组文件试跑。既有项目按现有脚本执行。
 
 ### 新项目的 `.prettierrc` 示例
 
@@ -1425,6 +1478,8 @@ export class ProfilePanel extends Component {
 
 ### 提交合并请求前
 
+按 [Git 提交规范](git-standards.md) 整理提交，并在[合并请求模板](code-review.md#template)中记录以下检查的结果。
+
 - [ ] **命名与兼容**　新名字是否与业务词汇一致？改动导出、事件或序列化字段后，是否核对了所有调用方和旧数据？
 - [ ] **数据与边界**　是否区分零值与缺失？空列表、非法输入和共享对象是否有可验证的结果？
 - [ ] **失败与并发**　谁处理拒绝结果？重复点击、请求乱序或页面关闭后，旧任务能否错误地写回？
@@ -1434,3 +1489,187 @@ export class ProfilePanel extends Component {
 **评审示例**　“第 09 条。音量为 0 时，`||` 会把它改成 0.8。请用 `??` 并补一个静音用例，确认缺省音量仍为 0.8。”
 
 [返回索引](#overview)
+
+<a id="comparisons"></a>
+
+## 附录　三份原文的写法对照
+
+以下 8 组示例用领取奖励的场景对照三份资料，保留各自的排版风格。来源旁标有“示例”时，表示原文展示过这种写法，未将其列为统一要求。项目开发和评审以[17 项团队编码标准](#choices)及对应条款为准。
+
+### 参考版本
+
+| 上游原文 | 固定提交 | 主要用途 |
+| --- | --- | --- |
+| [Clean Code TypeScript](https://github.com/labs42io/clean-code-typescript/blob/05a25e8fb8f4cdca4e6cfbddd60323c6ddc5aa54/README.md) | `05a25e8f` | 函数职责、可维护性、测试与异常处理 |
+| [Cocos Engine v3.8.9](https://github.com/cocos/cocos-engine/blob/14bdffb9c4ae96e1f9d1edf3979c5f26c8d4a856/docs/TS_CODING_STYLE.md) | `14bdffb9` | 命名、字段、访问器与排版 |
+| [Airbnb JavaScript](https://github.com/airbnb/javascript/blob/8ed19247bef145e3cc41b24a02dd1fe6d9b5e681/README.md) | `8ed19247` | JS 语法、数据操作与模块组织 |
+
+正文按主题链接到固定提交的相关行。类型细节、工具选项和 Creator 业务用法另引官方资料。
+
+### 1. 函数定义　每份奖励发 10 枚金币
+
+**[Cocos Engine 示例](https://github.com/cocos/cocos-engine/blob/14bdffb9c4ae96e1f9d1edf3979c5f26c8d4a856/docs/TS_CODING_STYLE.md#L436-L447)**　独立的计算用函数声明。
+
+```ts
+function rewardCoins (count: number): number {
+    return count * 10;
+}
+```
+
+**[Airbnb JavaScript](https://github.com/airbnb/javascript/blob/8ed19247bef145e3cc41b24a02dd1fe6d9b5e681/README.md#L664-L684)**　把具名函数表达式赋给变量。调用时用变量名 `rewardCoins`。
+
+```js
+const rewardCoins = function calculateRewardCoins(count) {
+  return count * 10;
+};
+```
+
+**[Clean Code TypeScript 示例](https://github.com/labs42io/clean-code-typescript/blob/05a25e8fb8f4cdca4e6cfbddd60323c6ddc5aa54/README.md#L415-L424)**　示例使用函数声明，强调函数名要说清楚计算内容。
+
+```ts
+function rewardCoins(count: number): number {
+  return count * 10;
+}
+```
+
+三种写法调用 `rewardCoins(3)` 都得到 `30`。
+
+### 2. 访问器　判断今天还能否领奖
+
+假设只需比较已领取次数和上限。下表省略类中已有的字段。
+
+| 来源 | 类内写法 | 调用处 |
+| --- | --- | --- |
+| [Cocos Engine](https://github.com/cocos/cocos-engine/blob/14bdffb9c4ae96e1f9d1edf3979c5f26c8d4a856/docs/TS_CODING_STYLE.md#L62-L132) | `get isAvailable () { return this._count < this._limit; }` | `reward.isAvailable` |
+| [Airbnb JavaScript](https://github.com/airbnb/javascript/blob/8ed19247bef145e3cc41b24a02dd1fe6d9b5e681/README.md#L3580-L3624) | `isAvailable() { return this.count < this.limit; }` | `reward.isAvailable()` |
+| [Clean Code TypeScript](https://github.com/labs42io/clean-code-typescript/blob/05a25e8fb8f4cdca4e6cfbddd60323c6ddc5aa54/README.md#L1164-L1224) | `get isAvailable(): boolean { return this.count < this.limit; }` | `reward.isAvailable` |
+
+Cocos 允许轻量计算使用访问器，读取直接值时建议用字段，涉及耗时计算或会修改其他数据时建议用方法。Airbnb 推荐显式调用方法。Clean Code 鼓励用访问器封装行为。
+
+### 3. 遍历方式　按顺序取出奖励 ID
+
+| 来源 | 写法 | 适用范围 |
+| --- | --- | --- |
+| [Cocos Engine 示例](https://github.com/cocos/cocos-engine/blob/14bdffb9c4ae96e1f9d1edf3979c5f26c8d4a856/docs/TS_CODING_STYLE.md#L491-L498) | `const ids = rewards.map(item => item.id);` | 原文演示箭头函数排版，未指定统一的遍历方式。 |
+| [Airbnb JavaScript](https://github.com/airbnb/javascript/blob/8ed19247bef145e3cc41b24a02dd1fe6d9b5e681/README.md#L1482-L1529) | `const ids = rewards.map((item) => item.id);` | 优先使用数组方法，避免 `for...of` 和生成器。 |
+| [Clean Code TypeScript](https://github.com/labs42io/clean-code-typescript/blob/05a25e8fb8f4cdca4e6cfbddd60323c6ddc5aa54/README.md#L820-L871) | `const ids = rewards.map((item) => item.id);` | 普通数组也可以用函数式写法。需要按需读取时可用下方的生成器。 |
+
+如果奖励来自数据流，调用方可能只取前几项。[Clean Code 的迭代器示例](https://github.com/labs42io/clean-code-typescript/blob/05a25e8fb8f4cdca4e6cfbddd60323c6ddc5aa54/README.md#L1079-L1136)按需生成每一项。
+
+```ts
+function* rewardIDs(rewards: Iterable<{ id: number }>) {
+  for (const item of rewards) {
+    yield item.id;
+  }
+}
+```
+
+`map` 直接生成完整数组，`rewardIDs(rewards)` 返回按需产生 ID 的迭代器。
+
+### 4. 函数排版　筛选可领取的奖励
+
+| 来源 | 函数名与左括号 | 单参数箭头函数 |
+| --- | --- | --- |
+| [Cocos Engine 示例](https://github.com/cocos/cocos-engine/blob/14bdffb9c4ae96e1f9d1edf3979c5f26c8d4a856/docs/TS_CODING_STYLE.md#L471-L498) | `function listRewards ()` | `rewards.filter(item => item.ready)` |
+| Airbnb JavaScript | [`function listRewards()`](https://github.com/airbnb/javascript/blob/8ed19247bef145e3cc41b24a02dd1fe6d9b5e681/README.md#L2612-L2634) | [`rewards.filter((item) => item.ready)`](https://github.com/airbnb/javascript/blob/8ed19247bef145e3cc41b24a02dd1fe6d9b5e681/README.md#L1034-L1068) |
+| [Clean Code TypeScript 示例](https://github.com/labs42io/clean-code-typescript/blob/05a25e8fb8f4cdca4e6cfbddd60323c6ddc5aa54/README.md#L2564-L2580) | `function listRewards()` | `rewards.filter((item) => item.ready)` |
+
+本组只比较空格和圆括号。Airbnb 对函数定义形式的偏好见第 1 组。[Clean Code](https://github.com/labs42io/clean-code-typescript/blob/05a25e8fb8f4cdca4e6cfbddd60323c6ddc5aa54/README.md#L2526-L2538) 建议团队统一格式并交给工具处理。
+
+### 5. 单行分支　已领取就退出
+
+**[Cocos Engine 示例](https://github.com/cocos/cocos-engine/blob/14bdffb9c4ae96e1f9d1edf3979c5f26c8d4a856/docs/TS_CODING_STYLE.md#L510-L515)**　函数内的提前返回带花括号。原文没有要求单行分支必须加花括号。
+
+```ts
+if (claimed) {
+    return;
+}
+```
+
+**[Airbnb JavaScript](https://github.com/airbnb/javascript/blob/8ed19247bef145e3cc41b24a02dd1fe6d9b5e681/README.md#L2237-L2250)**　条件和返回语句同一行时可以省略花括号，拆成多行时要加上。
+
+```js
+if (claimed) return;
+```
+
+**[Clean Code TypeScript 示例](https://github.com/labs42io/clean-code-typescript/blob/05a25e8fb8f4cdca4e6cfbddd60323c6ddc5aa54/README.md#L1127-L1133)**　原文在循环内用单行 `if` 提前退出。这里沿用该格式写函数内的 `return`。
+
+```ts
+if (claimed) return;
+```
+
+### 6. 尾逗号　配置金币和经验值
+
+**[Cocos Engine 示例](https://github.com/cocos/cocos-engine/blob/14bdffb9c4ae96e1f9d1edf3979c5f26c8d4a856/docs/TS_CODING_STYLE.md#L543-L575)**　多行对象和数组的末项带逗号，原文没有规定函数参数的尾逗号。
+
+```ts
+const reward = {
+    coins: 10,
+    xp: 5,
+};
+```
+
+**[Airbnb JavaScript](https://github.com/airbnb/javascript/blob/8ed19247bef145e3cc41b24a02dd1fe6d9b5e681/README.md#L3100-L3119)**　建议使用尾逗号，范围还包括[多行函数定义和调用](https://github.com/airbnb/javascript/blob/8ed19247bef145e3cc41b24a02dd1fe6d9b5e681/README.md#L909-L939)。
+
+```js
+const reward = {
+  coins: 10,
+  xp: 5,
+};
+
+grantReward(
+  playerID,
+  reward,
+);
+```
+
+**[Clean Code TypeScript 示例](https://github.com/labs42io/clean-code-typescript/blob/05a25e8fb8f4cdca4e6cfbddd60323c6ddc5aa54/README.md#L627-L658)**　原文的多行对象有的加尾逗号，有的省略。这里展示省略的写法，原文没有规定函数参数的尾逗号。
+
+```ts
+const reward = {
+  coins: 10,
+  xp: 5
+};
+```
+
+### 7. TypeScript 命名空间　读取领奖上限
+
+Cocos 和 Clean Code 对命名空间的首字母大小写有明确分歧。Airbnb 的 JavaScript 指南未规定 TypeScript 命名空间的写法，表中展示用 ES 模块读取同一常量的例子。
+
+| 来源 | 示例 | 读取上限 |
+| --- | --- | --- |
+| [Cocos Engine](https://github.com/cocos/cocos-engine/blob/14bdffb9c4ae96e1f9d1edf3979c5f26c8d4a856/docs/TS_CODING_STYLE.md#L16) | `namespace rewardSystem { export const LIMIT = 3; }` | `rewardSystem.LIMIT` |
+| [Airbnb JavaScript](https://github.com/airbnb/javascript/blob/8ed19247bef145e3cc41b24a02dd1fe6d9b5e681/README.md#L1310-L1341) | `import { LIMIT } from './RewardSystem';` | `LIMIT` |
+| [Clean Code TypeScript](https://github.com/labs42io/clean-code-typescript/blob/05a25e8fb8f4cdca4e6cfbddd60323c6ddc5aa54/README.md#L2583-L2585) | `namespace RewardSystem { export const LIMIT = 3; }` | `RewardSystem.LIMIT` |
+
+### 8. 普通多行注释　解释为什么要过滤重复奖励
+
+**[Cocos Engine](https://github.com/cocos/cocos-engine/blob/14bdffb9c4ae96e1f9d1edf3979c5f26c8d4a856/docs/TS_CODING_STYLE.md#L584-L606)**　普通多行注释用 `/* ... */` 并使用英文，`/** ... */` 留给 API 文档。
+
+```ts
+/*
+ * The server may resend rewards
+ * after a reconnect.
+ */
+deduplicate(rewards);
+```
+
+**[Airbnb JavaScript](https://github.com/airbnb/javascript/blob/8ed19247bef145e3cc41b24a02dd1fe6d9b5e681/README.md#L2424-L2451)**　普通多行注释也用 `/** ... */`。
+
+```js
+/**
+ * The server may resend rewards
+ * after a reconnect.
+ */
+deduplicate(rewards);
+```
+
+**[Clean Code TypeScript](https://github.com/labs42io/clean-code-typescript/blob/05a25e8fb8f4cdca4e6cfbddd60323c6ddc5aa54/README.md#L2761-L2786)**　优先用命名表达意图，未指定多行注释的起始符。这里把去重的时机写进函数名。
+
+```ts
+removeDuplicateRewardsAfterReconnect(rewards);
+```
+
+若维护者还需要知道服务端的重发机制，可以保留这条说明。
+
+[返回团队约定](#choices)　[返回索引](#overview)
