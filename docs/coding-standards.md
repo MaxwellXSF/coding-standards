@@ -209,7 +209,7 @@ const row = {
 };
 ```
 
-**自查**　连续格式化两次，第二次应无差异。建议每行以 100 个字符为目标，长网址可保留完整。
+**自查**　连续格式化两次，第二次应无差异。建议每行以 120 个字符为目标，长网址可保留完整。
 
 [返回索引](#overview)
 
@@ -1451,6 +1451,8 @@ export class ProfilePanel extends Component {
 
 新项目可直接使用 [Prettier 配置](../configs/.prettierrc) 和 [ESLint 配置](../configs/eslint.config.js)，按[接入步骤](../README.md#setup)先在一小组文件试跑。既有项目按现有脚本执行。
 
+<a id="prettier-options"></a>
+
 ### 新项目的 `.prettierrc` 示例
 
 ```json
@@ -1460,17 +1462,32 @@ export class ProfilePanel extends Component {
     "singleQuote": true,
     "semi": true,
     "trailingComma": "es5",
+    "bracketSpacing": true,
     "arrowParens": "always",
-    "printWidth": 100,
+    "printWidth": 120,
     "endOfLine": "lf"
 }
 ```
+
+下表按配置文件中的顺序说明各项设置。复制上面的 JSON 即可使用。
+
+| 选项 | 当前值 | 格式化效果 |
+| --- | --- | --- |
+| `tabWidth` | `4` | 每级缩进占 4 列。 |
+| `useTabs` | `false` | 用空格缩进，配合上一项，每级使用 4 个空格。 |
+| `singleQuote` | `true` | JS 和 TS 字符串优先用单引号，如 `'奖励'`。双引号能减少转义时仍可使用双引号。 |
+| `semi` | `true` | 在语句末尾加分号，如 `const count = 3;`。 |
+| `trailingComma` | `"es5"` | 多行对象和数组的末项保留逗号，函数定义和调用的参数列表省略尾逗号。 |
+| `bracketSpacing` | `true` | 在对象花括号内侧留空格，如 `{ id, count }`。 |
+| `arrowParens` | `"always"` | 箭头函数即使只有一个参数也保留圆括号，如 `(item) => item.id`。 |
+| `printWidth` | `120` | 以每行 120 个字符为排版目标，长字符串等内容可能超出。 |
+| `endOfLine` | `"lf"` | 将换行符统一为 LF（`\n`），减少跨平台提交时的换行差异。 |
 
 ### 检查工具分工
 
 | 项目 | 应用方式 |
 | --- | --- |
-| 格式化 | 用 Prettier 处理空格、引号和换行。`printWidth` 是排版目标，长字符串可能超过该值。 |
+| 格式化 | Prettier 按[上述选项](#prettier-options)处理排版。连续格式化同一文件两次，第二次应无差异。 |
 | 基础检查 | ESLint 可启用 `no-var`、`prefer-const`、`eqeqeq`、`curly` 和 `array-callback-return`。避免重复配置互相冲突的格式规则。 |
 | 类型与异步 | TS 项目按现有 `tsconfig` 做类型检查。配置类型信息后启用 `typescript-eslint` 的 `no-floating-promises` 和 `no-misused-promises`。仍需人工核对错误处理。 |
 
