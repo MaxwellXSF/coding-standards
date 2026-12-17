@@ -1,6 +1,6 @@
 # 公司统一编码规范
 
-**内部评审稿 v1.0**　[编码规范 · 51 条](docs/coding-standards.md)　[变更记录](CHANGELOG.md)
+[编码规范 · 51 条](docs/coding-standards.md)　[变更记录](CHANGELOG.md)
 
 本仓库集中维护 TypeScript、JavaScript 和 Cocos Creator 3.8 的开发约定。新项目采用[17 项团队编码标准](docs/coding-standards.md#choices)。存量项目沿用已提交的工具配置和公共接口，迁移时单独评审，避免把全库格式化混入功能提交。
 
