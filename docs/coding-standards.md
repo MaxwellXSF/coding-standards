@@ -697,7 +697,7 @@ const text = labels[state];
 
 ### 25　把受约束的可变状态封装在类里〔必须〕
 
-任意赋值会绕过数量校验。用 `private` 限制写入路径，按需提供只读视图。Cocos 组件的私有字段以一个下划线开头，如 `_playerID`。普通 TS 类默认省略前缀。下划线本身不限制访问。
+任意赋值会绕过数量校验。用 `private` 限制写入路径，按需提供只读视图。Cocos 组件的私有字段以一个下划线开头，如 `_playerID`。私有静态只读业务常量沿用[第 03 条](#rule3)的写法，如 `private static readonly MAX_RETRY_COUNT = 3;`。普通 TS 类默认省略前缀。下划线本身不限制访问。
 
 **反例**
 
@@ -1449,7 +1449,7 @@ export class ProfilePanel extends Component {
 
 ## 项目接入与合并前检查
 
-新项目可直接使用 [Prettier 配置](../configs/.prettierrc) 和 [ESLint 配置](../configs/eslint.config.js)，按[接入步骤](../README.md#setup)先在一小组文件试跑。既有项目按现有脚本执行。
+新项目可直接使用 [Prettier 配置](../configs/.prettierrc) 和 [ESLint 配置](../configs/eslint.config.cjs)，按[接入步骤](../README.md#setup)先在一小组文件试跑。既有项目按现有脚本执行。
 
 <a id="prettier-options"></a>
 
@@ -1488,8 +1488,8 @@ export class ProfilePanel extends Component {
 | 项目 | 应用方式 |
 | --- | --- |
 | 格式化 | Prettier 按[上述选项](#prettier-options)处理排版。连续格式化同一文件两次，第二次应无差异。 |
-| 基础检查 | ESLint 可启用 `no-var`、`prefer-const`、`eqeqeq`、`curly` 和 `array-callback-return`。避免重复配置互相冲突的格式规则。 |
-| 类型与异步 | TS 项目按现有 `tsconfig` 做类型检查。配置类型信息后启用 `typescript-eslint` 的 `no-floating-promises` 和 `no-misused-promises`。仍需人工核对错误处理。 |
+| 基础检查 | ESLint 检查变量声明、严格相等、花括号和数组回调等。规则作用及适用范围见[模板里的中文注释](../configs/eslint.config.cjs)。 |
+| 类型与异步 | TS 项目用 `tsc` 检查类型。配置旁有 `tsconfig.json` 时，ESLint 对 `typedFiles` 中未列入 `syntaxOnlyFiles` 的源码检查错误类型、未处理的 Promise 和异步回调误用。仍需人工核对失败处理。 |
 
 **配置参考**　[Prettier 配置项](https://prettier.io/docs/options)　[ESLint 严格相等](https://eslint.org/docs/latest/rules/eqeqeq)　[no-floating-promises](https://typescript-eslint.io/rules/no-floating-promises/)　[no-misused-promises](https://typescript-eslint.io/rules/no-misused-promises/)
 

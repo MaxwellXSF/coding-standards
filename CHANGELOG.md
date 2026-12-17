@@ -20,6 +20,8 @@
 
 ### 工具接入
 
-提供 [ESLint](configs/eslint.config.js) 和 [Prettier](configs/.prettierrc) 模板。新项目按 [README](README.md#setup) 试跑。已有项目保留现行配置，无需批量重命名脚本或重新格式化。
+提供 [ESLint](configs/eslint.config.cjs) 和 [Prettier](configs/.prettierrc) 模板。新项目按 [README](README.md#setup) 试跑。已有项目保留现行配置，无需批量重命名脚本或重新格式化。
 
 2026-12-17 更新了 [Prettier 模板](configs/.prettierrc)，将目标行宽从 100 调整为 120 个字符，并显式设置 `bracketSpacing: true`，保留对象花括号内侧的空格。编码规范中补充了 [9 个 Prettier 选项的说明](docs/coding-standards.md#prettier-options)。
+
+2026-12-17 将 ESLint 通用模板从 `eslint.config.js` 改为 [eslint.config.cjs](configs/eslint.config.cjs)，补充中文注释和[项目接入选项](README.md#setup)。迁移时需补齐 `@eslint/js` 和 `globals`，核对 JS 运行环境与 TS 项目范围。未使用变量从警告调整为错误。Creator 项目需显式开启 `useCocos`，并按项目排除生成代码。

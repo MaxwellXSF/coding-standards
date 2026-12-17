@@ -20,7 +20,7 @@
 ## 维护本规范仓库
 
 - 保持现有条款编号与锚点可用。新增条款写明适用范围、执行等级、反例、推荐写法和自查方法，同步更新索引、规则计数和[变更记录](CHANGELOG.md)。
-- 修改默认值时核对正文示例、[ESLint](configs/eslint.config.js)、[Prettier](configs/.prettierrc) 和 [README 接入步骤](README.md#setup)。保留参考来源和版本状态，区分评审稿与已发布版本。
+- 修改默认值时核对正文示例、[ESLint](configs/eslint.config.cjs)、[Prettier](configs/.prettierrc) 和 [README 接入步骤](README.md#setup)。保留参考来源和版本状态，区分评审稿与已发布版本。
 - 本仓库提供配置模板。验证时可在临时项目中按 README 接入，分别用合规和违规样例检查规则。涉及类型信息时覆盖有无 `tsconfig.json` 的两种情况。检查格式化第二次执行是否仍有差异。
 - 文档改动检查相对链接、锚点、表格和代码围栏。发布前核对命令的执行目录、依赖和预期输出。
 
